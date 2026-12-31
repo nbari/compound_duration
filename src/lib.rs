@@ -12,7 +12,10 @@
 //! assert_eq!(format_wdhms(6_000_000), "9w6d10h40m");
 //! ```
 
-use std::{convert::TryInto, fmt::Debug};
+use std::{
+    convert::TryInto,
+    fmt::{Debug, Write},
+};
 
 pub const NS: u64 = 1;
 pub const US: u64 = 1_000;
@@ -23,6 +26,12 @@ pub const MINUTE: u64 = 60;
 pub const HOUR: u64 = 3_600;
 pub const DAY: u64 = 86_400;
 pub const WEEK: u64 = 604_800;
+
+fn push_unit(output: &mut String, value: u64, unit: &str) {
+    if value != 0 {
+        write!(output, "{value}{unit}").expect("writing to a String cannot fail");
+    }
+}
 
 /// Convert seconds to compound duration (days, hours, minutes, seconds)
 ///
@@ -57,28 +66,20 @@ where
     let mut sec = seconds % DAY;
     let ds = seconds / DAY;
     // days
-    if ds != 0 {
-        compound_duration.push_str(format!("{ds}d").as_str());
-    }
+    push_unit(&mut compound_duration, ds, "d");
 
     // hours
     let hs = sec / HOUR;
     sec %= HOUR;
-    if hs != 0 {
-        compound_duration.push_str(format!("{hs}h").as_str());
-    }
+    push_unit(&mut compound_duration, hs, "h");
 
     // minutes
     let ms = sec / MINUTE;
     sec %= MINUTE;
-    if ms != 0 {
-        compound_duration.push_str(format!("{ms}m").as_str());
-    }
+    push_unit(&mut compound_duration, ms, "m");
 
     // seconds
-    if sec != 0 {
-        compound_duration.push_str(format!("{sec}s").as_str());
-    }
+    push_unit(&mut compound_duration, sec, "s");
 
     compound_duration
 }
@@ -111,35 +112,25 @@ where
     let mut sec = seconds % WEEK;
     // weeks
     let ws = seconds / WEEK;
-    if ws != 0 {
-        compound_duration.push_str(format!("{ws}w").as_str());
-    }
+    push_unit(&mut compound_duration, ws, "w");
 
     // days
     let ds = sec / DAY;
     sec %= DAY;
-    if ds != 0 {
-        compound_duration.push_str(format!("{ds}d").as_str());
-    }
+    push_unit(&mut compound_duration, ds, "d");
 
     // hours
     let hs = sec / HOUR;
     sec %= HOUR;
-    if hs != 0 {
-        compound_duration.push_str(format!("{hs}h").as_str());
-    }
+    push_unit(&mut compound_duration, hs, "h");
 
     // minutes
     let ms = sec / MINUTE;
     sec %= MINUTE;
-    if ms != 0 {
-        compound_duration.push_str(format!("{ms}m").as_str());
-    }
+    push_unit(&mut compound_duration, ms, "m");
 
     // seconds
-    if sec != 0 {
-        compound_duration.push_str(format!("{sec}s").as_str());
-    }
+    push_unit(&mut compound_duration, sec, "s");
 
     compound_duration
 }
@@ -177,49 +168,35 @@ where
     let mut ns = nanos % (DAY * NANOS);
     let d_ns = nanos / (DAY * NANOS);
     // days
-    if d_ns != 0 {
-        compound_duration.push_str(format!("{d_ns}d").as_str());
-    }
+    push_unit(&mut compound_duration, d_ns, "d");
 
     // hours
     let h_ns = ns / (HOUR * NANOS);
     ns %= HOUR * NANOS;
-    if h_ns != 0 {
-        compound_duration.push_str(format!("{h_ns}h").as_str());
-    }
+    push_unit(&mut compound_duration, h_ns, "h");
 
     // minutes
     let minutes_ns = ns / (MINUTE * NANOS);
     ns %= MINUTE * NANOS;
-    if minutes_ns != 0 {
-        compound_duration.push_str(format!("{minutes_ns}m").as_str());
-    }
+    push_unit(&mut compound_duration, minutes_ns, "m");
 
     // seconds
     let sec_ns = ns / (SECOND * NANOS);
     ns %= SECOND * NANOS;
-    if sec_ns != 0 {
-        compound_duration.push_str(format!("{sec_ns}s").as_str());
-    }
+    push_unit(&mut compound_duration, sec_ns, "s");
 
     // milliseconds
     let ms_ns = ns / MS;
     ns %= MS;
-    if ms_ns != 0 {
-        compound_duration.push_str(format!("{ms_ns}ms").as_str());
-    }
+    push_unit(&mut compound_duration, ms_ns, "ms");
 
     // microseconds
     let micro_ns = ns / US;
     ns %= US;
-    if micro_ns != 0 {
-        compound_duration.push_str(format!("{micro_ns}\u{b5}s").as_str());
-    }
+    push_unit(&mut compound_duration, micro_ns, "\u{b5}s");
 
     // nanoseconds
-    if ns != 0 {
-        compound_duration.push_str(format!("{ns}ns").as_str());
-    }
+    push_unit(&mut compound_duration, ns, "ns");
 
     compound_duration
 }
